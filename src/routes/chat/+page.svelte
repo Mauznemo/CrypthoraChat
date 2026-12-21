@@ -220,6 +220,12 @@
 			if (chatStore.activeChat) socketStore.joinChat(chatStore.activeChat.id);
 		}
 
+		// A view that was following the newest message has no position to restore, it has to end up
+		// at the bottom again. Restoring the anchor instead put the first visible message at the top
+		// edge and left the view unlocked there, a few messages up once the rest had loaded in.
+		// Read before loadingChat takes the list, and the ScrollView with it, off the page.
+		const wasAtBottom = chatStore.scrollView?.isLockedToBottom() ?? false;
+
 		chatStore.loadingChat = true;
 		const params = new URLSearchParams(window.location.search);
 		removeQueryParams();
@@ -239,7 +245,7 @@
 
 		if (pending.sharedText) await saveSharedDraft(chatId, pending.sharedText);
 
-		selectChat(chatId, isReconnect);
+		selectChat(chatId, isReconnect && !wasAtBottom);
 	}
 
 	function handleCreateChat(): void {

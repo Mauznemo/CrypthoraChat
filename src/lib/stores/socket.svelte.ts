@@ -66,7 +66,13 @@ class SocketStore {
 		if (this.socket) {
 			// Re-sync from the real socket: `connected` must never latch independently of it.
 			this.connected = this.socket.connected;
-			if (!this.socket.connected) this.socket.connect();
+			// `active` covers a handshake still in flight and a pending automatic reconnect, neither
+			// of which wants help: connecting again during the handshake sends a second CONNECT, and
+			// the server answers that by closing the connection. The layout and the chat page both
+			// connect on load, so that used to drop the socket right after most page loads and
+			// reload the open chat when it came back a second or so later.
+			// The stale @types/socket.io-client devDep does not know `active` yet.
+			if (!(this.socket as any).active) this.socket.connect();
 			return;
 		}
 

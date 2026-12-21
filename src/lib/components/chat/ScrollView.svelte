@@ -59,6 +59,10 @@
 		}
 	}
 
+	export function isLockedToBottom(): boolean {
+		return lockedToBottom;
+	}
+
 	export function lockToBottom() {
 		lockedToBottom = true;
 		hideDownButton = true;
