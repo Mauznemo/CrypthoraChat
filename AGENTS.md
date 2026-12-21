@@ -9,4 +9,4 @@ And open-source self-hostable E2EE chat app for friends and family.
 - The app can be used in web, as a PWA or in a custom Flutter wrapper app.
 - When updating the db remember to run `npx prisma migrate dev` and `npx prisma generate` if needed
 - It's no longer an alpha, so all changes must keep existing user data and chats safe
-- If you need to test the app while logged in please use the connected Chrome browser, it is already logged in (if not please tell me)
+- To test the app while logged in use the local test instance (`npm run test:app`, see testing/README.md), it comes with its own database and logged in accounts. Run `npm run test:app:check` after touching chat scrolling, the socket connection or notifications. Only if something needs real data, use the connected Chrome browser, it is already logged in (if not please tell me)

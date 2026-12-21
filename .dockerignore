@@ -6,6 +6,7 @@ build
 .vscode
 .claude
 uploads
+testing
 src/generated
 .env
 .env.*

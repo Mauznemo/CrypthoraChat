@@ -16,7 +16,11 @@
 		"format": "prettier --write .",
 		"lint": "prettier --check . && eslint .",
 		"start": "npx tsx server/index.ts",
-		"release": "bash scripts/release.sh"
+		"release": "bash scripts/release.sh",
+		"test:app": "node testing/start.mjs",
+		"test:app:seed": "node testing/seed.mjs",
+		"test:app:check": "node testing/check.mjs",
+		"test:app:open": "node testing/open.mjs"
 	},
 	"devDependencies": {
 		"@eslint/compat": "^1.2.5",

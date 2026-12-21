@@ -1,0 +1,16 @@
+{
+	"name": "crypthorachat-testing",
+	"private": true,
+	"type": "module",
+	"description": "Throwaway local instance with logged in test accounts, see README.md. Kept out of the app's own package.json so the Docker build never installs any of it.",
+	"scripts": {
+		"start": "node start.mjs",
+		"seed": "node seed.mjs",
+		"open": "node open.mjs",
+		"check": "node check.mjs"
+	},
+	"devDependencies": {
+		"embedded-postgres": "^17.12.0-beta.19",
+		"playwright": "^1.60.0"
+	}
+}
