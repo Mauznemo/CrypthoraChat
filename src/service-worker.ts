@@ -86,9 +86,49 @@ self.addEventListener('message', (event) => {
 	}
 });
 
+/**
+ * When a window of the app was last loaded, as far as this worker instance knows. Losing it when
+ * the browser stops the worker is fine, that only means a notification is shown after all.
+ */
+let appOpenedAt = 0;
+
+/** Older than this and a push was held back, by a closed browser or a sleeping computer. */
+const HELD_PUSH_AGE_MS = 30_000;
+/** How long a held back push waits for the window that is possibly just being opened. */
+const APP_OPENING_WAIT_MS = 5_000;
+
+/** Safari takes the permission away from a site that receives pushes without showing them. */
+const mustShowEveryPush = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+
+/**
+ * Whether the user opened the app after this message was sent, and has it in front of them.
+ *
+ * With the browser closed, the push service keeps the messages and hands all of them over as soon
+ * as it starts. Opening the installed app is what starts it, so every message since the last time
+ * used to pop up and play its sound right when the user was about to read it anyway.
+ *
+ * Browsers only accept a push without a notification while a window of the app is visible, which
+ * is why having been opened is not enough on its own.
+ */
+async function openedSinceMessage(sentAt: number): Promise<boolean> {
+	if (mustShowEveryPush) return false;
+
+	const deadline = Date.now() + (Date.now() - sentAt > HELD_PUSH_AGE_MS ? APP_OPENING_WAIT_MS : 0);
+
+	while (true) {
+		if (appOpenedAt > sentAt) {
+			const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+			if (clients.some((client) => client.visibilityState === 'visible')) return true;
+		}
+		if (Date.now() >= deadline) return false;
+		await new Promise((resolve) => setTimeout(resolve, 200));
+	}
+}
+
 self.addEventListener('fetch', (event) => {
 	// ignore POST requests etc
 	if (event.request.method !== 'GET') return;
+	if (event.request.mode === 'navigate') appOpenedAt = Date.now();
 	// console.log('Fetch event for:', event.request.url);
 
 	// skip file downloads (example: anything hitting /api/get-encrypted-file-stream)
@@ -201,6 +241,10 @@ self.addEventListener('push', (event) => {
 					notificationData = pushData.data;
 
 					if (notificationData) {
+						// Not counted either: the chat list that just loaded has the real unread state,
+						// and a count recorded after that would sit on the app icon for a read chat.
+						if (await openedSinceMessage(notificationData.timestamp || Date.now())) return;
+
 						const instance = i18next.createInstance();
 						await instance.init({
 							lng: currentLocale || 'en',
