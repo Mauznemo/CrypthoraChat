@@ -445,7 +445,7 @@
 			<div class="chat-top-bar absolute inset-0"></div>
 
 			<div
-				class="pointer-events-auto relative flex h-15 w-full items-center justify-start space-x-2"
+				class="pointer-events-auto relative flex h-18 w-full items-center justify-start space-x-2"
 			>
 				<!-- Menu button - only shown on mobile -->
 				<button
@@ -461,22 +461,22 @@
 							{@const dmOnline = presenceStore.isOnline(otherDmUser?.id)}
 							<p
 								class="line-clamp-1 px-3 text-3xl font-extrabold break-all text-white {dmOnline
-									? 'pt-3'
+									? 'pt-2'
 									: 'py-2'}"
 							>
 								{chatName || $t('chat.chat')}
 							</p>
 							{#if dmOnline}
-								<div class="flex items-center space-x-1.5 px-3 pb-1">
+								<div class="flex items-center space-x-1.5 px-3 pb-2">
 									<span class="size-2 rounded-full bg-green-500"></span>
 									<p class="text-sm text-white/60">{$t('chat.online')}</p>
 								</div>
 							{/if}
 						{:else}
-							<p class="line-clamp-1 px-3 pt-3 text-3xl font-extrabold break-all text-white">
+							<p class="line-clamp-1 px-3 pt-2 text-3xl font-extrabold break-all text-white">
 								{chatName || $t('chat.chat')} - {$t('common.offline')}
 							</p>
-							<p class="font-semi px-3 pb-1 text-sm text-white/60">
+							<p class="font-semi px-3 pb-2 text-sm text-white/60">
 								{$t('chat.offline-message')}
 							</p>
 						{/if}
